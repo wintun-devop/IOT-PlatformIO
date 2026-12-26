@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M5StickC Plus2 GPIO List</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #eef3f8; color: #17212b; }
+    main { width: min(94vw, 980px); margin: 2rem auto; padding: 1.5rem; background: white; border-radius: 18px; box-shadow: 0 8px 30px #17212b22; }
+    h1 { margin-top: 0; color: #1565c0; }
+    .note { padding: .8rem 1rem; border-left: 4px solid #1565c0; background: #eef6ff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: .65rem .75rem; border-bottom: 1px solid #dce3ea; text-align: left; }
+    th { background: #1565c0; color: white; }
+    tr:nth-child(even) { background: #f7f9fb; }
+    .warning { color: #a34a00; font-weight: 600; }
+    .level { font-family: monospace; font-weight: 700; }
+    footer { margin-top: 1rem; color: #5c6b76; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>M5StickC Plus2 GPIO List</h1>
+    <p class="note">This table shows the ESP32-PICO-V3-02 GPIO functions on the M5StickC Plus2. Pins connected to onboard hardware should not be reused without checking the schematic.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>GPIO</th><th>Board function / connection</th><th>Notes</th><th>Live level</th></tr></thead>
+        <tbody id="gpioRows"></tbody>
+      </table>
+    </div>
+    <footer>Live levels are reported for external, button, microphone, and strap pins. They are read without changing pin modes.</footer>
+  </main>
+  <script>
+    const pinInfo = [
+      [0, 'Microphone clock', 'Boot strap; use carefully'],
+      [1, 'UART TX', 'Serial output'],
+      [2, 'Passive buzzer', 'Onboard hardware'],
+      [3, 'UART RX', 'Serial input'],
+      [4, 'HOLD / power control', 'Do not drive low during normal operation'],
+      [5, 'TFT chip select', 'Onboard display'],
+      [6, 'Flash', 'Reserved'], [7, 'Flash', 'Reserved'], [8, 'Flash', 'Reserved'],
+      [9, 'Flash', 'Reserved'], [10, 'Flash', 'Reserved'], [11, 'Flash', 'Reserved'],
+      [12, 'TFT reset', 'Onboard display; boot strap'],
+      [13, 'TFT clock', 'Onboard display'],
+      [14, 'TFT data/command', 'Onboard display'],
+      [15, 'TFT MOSI', 'Onboard display'],
+      [16, 'Reserved', 'Not exposed'], [17, 'Reserved', 'Not exposed'],
+      [18, 'General GPIO', 'Not exposed on the standard connectors'],
+      [19, 'IR emitter and red LED', 'Shared onboard hardware'],
+      [20, 'Not available', 'No GPIO20 on ESP32'],
+      [21, 'I2C SDA', 'IMU and RTC'],
+      [22, 'I2C SCL', 'IMU and RTC'],
+      [23, 'General GPIO', 'Not exposed on the standard connectors'],
+      [24, 'Not available', 'No GPIO24 on ESP32'],
+      [25, 'External GPIO', 'Top expansion / external pin'],
+      [26, 'External GPIO', 'Top expansion / external pin'],
+      [27, 'TFT backlight', 'Onboard display'],
+      [28, 'Not available', 'No GPIO28 on ESP32'], [29, 'Not available', 'No GPIO29 on ESP32'],
+      [30, 'Not available', 'No GPIO30 on ESP32'], [31, 'Not available', 'No GPIO31 on ESP32'],
+      [32, 'Grove SDA', 'External HY2.0-4P port'],
+      [33, 'Grove SCL', 'External HY2.0-4P port'],
+      [34, 'Microphone data', 'Input only'],
+      [35, 'Button C / wake', 'Input only'],
+      [36, 'External GPIO', 'Input only; external pin'],
+      [37, 'Button A', 'Input only'],
+      [38, 'Battery voltage', 'ADC input; do not use as general GPIO'],
+      [39, 'Button B', 'Input only']
+    ];
+
+    const livePins = new Map();
+    const rows = document.getElementById('gpioRows');
+    function render() {
+      rows.innerHTML = pinInfo.map(([gpio, functionName, notes]) => `
+        <tr><td>GPIO${gpio}</td><td>${functionName}</td><td class="${notes.includes('Reserved') || notes.includes('carefully') || notes.includes('Do not') ? 'warning' : ''}">${notes}</td><td class="level">${livePins.has(gpio) ? livePins.get(gpio) : '—'}</td></tr>`).join('');
+    }
+    async function refreshLevels() {
+      try {
+        const response = await fetch('/api/gpio');
+        const data = await response.json();
+        data.pins.forEach(pin => livePins.set(pin.gpio, pin.level));
+        render();
+      } catch (_) { render(); }
+    }
+    render();
+    refreshLevels();
+    setInterval(refreshLevels, 1000);
+  </script>
+</body>
+</html>
