@@ -2,6 +2,7 @@
 #include <LittleFS.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <FS.h>
 
 #include "wifi_credentials.h"
 
@@ -98,7 +99,7 @@ void setup()
 {
     Serial.begin(115200);
 
-    if (!LittleFS.begin(true))xxx
+    if (!LittleFS.begin(true))
     {
         Serial.println("LittleFS mount failed");
     }
