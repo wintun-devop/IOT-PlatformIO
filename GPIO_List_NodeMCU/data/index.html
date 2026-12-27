@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NodeMCU GPIO List</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1rem;color:#17202a;background:#f5f7fa}
+    h1{margin-bottom:.25rem}.note{color:#566573}table{width:100%;border-collapse:collapse;background:white;box-shadow:0 2px 8px #0001}
+    th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5e7e9}th{background:#2874a6;color:white}.level{font-weight:700}.high{color:#148f77}.low{color:#922b21}
+    .analog{margin:1rem 0;padding:1rem;background:white;border-left:4px solid #2874a6}
+  </style>
+</head>
+<body>
+  <h1>NodeMCU ESP8266 GPIO List</h1>
+  <p class="note">Live digital levels are read without changing pin modes. TX/RX and boot pins should be used carefully.</p>
+  <div class="analog">A0 analog value: <strong id="analog">—</strong></div>
+  <table><thead><tr><th>GPIO</th><th>NodeMCU label</th><th>Live level</th></tr></thead><tbody id="rows"></tbody></table>
+  <script>
+    const rows=document.getElementById('rows'), analog=document.getElementById('analog');
+    async function refresh(){
+      try{
+        const data=await (await fetch('/api/gpio')).json();
+        rows.innerHTML=data.pins.map(p=>`<tr><td>GPIO${p.gpio}</td><td>${p.label}</td><td class="level ${p.level?'high':'low'}">${p.level?'HIGH (1)':'LOW (0)'}</td></tr>`).join('');
+        analog.textContent=data.analog;
+      }catch(e){rows.innerHTML='<tr><td colspan="3">Unable to read GPIO status</td></tr>';}
+    }
+    refresh(); setInterval(refresh,1000);
+  </script>
+</body>
+</html>
