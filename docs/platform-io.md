@@ -48,6 +48,9 @@ pio run -t upload --upload-port COM3
 ```
 pio run -t uploadfs
 ```
+```
+pio run -t uploadfs --upload-port COM3
+```
 ### Project Structure
 ```
 projectname/
