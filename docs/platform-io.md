@@ -16,6 +16,16 @@ pip install esptool
 ```
 pip install -U platformio
 ```
+### Check Hardware
+```
+esptool --port COM3 chip-id
+```
+```
+esptool --port COM3 read-mac
+```
+```
+esptool --port COM3 flash-id
+```
 ###  Project Build
 ```
 cd projectname
@@ -37,6 +47,9 @@ pio run -t upload --upload-port COM3
 - upload data/index.html as index.html
 ```
 pio run -t uploadfs
+```
+```
+pio run -t uploadfs --upload-port COM3
 ```
 ### Project Structure
 ```

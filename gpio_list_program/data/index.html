@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 GPIO List</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #eef3f8; color: #17212b; }
+    main { width: min(94vw, 980px); margin: 2rem auto; padding: 1.5rem; background: white; border-radius: 18px; box-shadow: 0 8px 30px #17212b22; }
+    h1 { margin-top: 0; color: #1565c0; }
+    .note { padding: .8rem 1rem; border-left: 4px solid #1565c0; background: #eef6ff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: .65rem .75rem; border-bottom: 1px solid #dce3ea; text-align: left; }
+    th { background: #1565c0; color: white; }
+    tr:nth-child(even) { background: #f7f9fb; }
+    .warning { color: #a34a00; font-weight: 600; }
+    .level { font-family: monospace; font-weight: 700; }
+    footer { margin-top: 1rem; color: #5c6b76; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ESP32 GPIO List</h1>
+    <p class="note">This table shows the common GPIO functions of a classic ESP32-D0WD board. Check your specific board schematic before connecting external hardware.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>GPIO</th><th>Board function / connection</th><th>Notes</th><th>Live level</th></tr></thead>
+        <tbody id="gpioRows"></tbody>
+      </table>
+    </div>
+    <footer>Live levels are reported for the GPIOs selected by the firmware. They are read without changing pin modes.</footer>
+  </main>
+  <script>
+    const pinInfo = [
+      [0, 'General GPIO', 'Boot strap; use carefully'],
+      [1, 'UART TX', 'Serial output'],
+      [2, 'General GPIO', 'Boot strap; use carefully'],
+      [3, 'UART RX', 'Serial input'],
+      [4, 'General GPIO', 'Available for external use'],
+      [5, 'General GPIO', 'Boot strap; use carefully'],
+      [6, 'Flash', 'Reserved'], [7, 'Flash', 'Reserved'], [8, 'Flash', 'Reserved'],
+      [9, 'Flash', 'Reserved'], [10, 'Flash', 'Reserved'], [11, 'Flash', 'Reserved'],
+      [12, 'General GPIO', 'Boot strap; use carefully'],
+      [13, 'General GPIO', 'Available for external use'],
+      [14, 'General GPIO', 'Available for external use'],
+      [15, 'General GPIO', 'Boot strap; use carefully'],
+      [16, 'General GPIO', 'May be reserved for PSRAM on some modules'],
+      [17, 'General GPIO', 'May be reserved for PSRAM on some modules'],
+      [18, 'SPI SCK', 'Available for external use'],
+      [19, 'General GPIO / SPI MISO', 'Available for external use'],
+      [20, 'Not available', 'No GPIO20 on ESP32'],
+      [21, 'I2C SDA', 'Common default; available for external use'],
+      [22, 'I2C SCL', 'Common default; available for external use'],
+      [23, 'SPI MOSI', 'Available for external use'],
+      [24, 'Not available', 'No GPIO24 on ESP32'],
+      [25, 'General GPIO', 'Available for external use'],
+      [26, 'General GPIO', 'Available for external use'],
+      [27, 'General GPIO', 'Available for external use'],
+      [28, 'Not available', 'No GPIO28 on ESP32'], [29, 'Not available', 'No GPIO29 on ESP32'],
+      [30, 'Not available', 'No GPIO30 on ESP32'], [31, 'Not available', 'No GPIO31 on ESP32'],
+      [32, 'General GPIO / ADC', 'Available for external use'],
+      [33, 'General GPIO / ADC', 'Available for external use'],
+      [34, 'General GPIO / ADC', 'Input only'],
+      [35, 'General GPIO / ADC', 'Input only'],
+      [36, 'General GPIO / ADC', 'Input only'],
+      [37, 'General GPIO / ADC', 'Input only; may not be exposed'],
+      [38, 'General GPIO / ADC', 'Input only; may not be exposed'],
+      [39, 'General GPIO / ADC', 'Input only']
+    ];
+
+    const livePins = new Map();
+    const rows = document.getElementById('gpioRows');
+    function render() {
+      rows.innerHTML = pinInfo.map(([gpio, functionName, notes]) => `
+        <tr><td>GPIO${gpio}</td><td>${functionName}</td><td class="${notes.includes('Reserved') || notes.includes('carefully') || notes.includes('Do not') ? 'warning' : ''}">${notes}</td><td class="level">${livePins.has(gpio) ? livePins.get(gpio) : '—'}</td></tr>`).join('');
+    }
+    async function refreshLevels() {
+      try {
+        const response = await fetch('/api/gpio');
+        const data = await response.json();
+        data.pins.forEach(pin => livePins.set(pin.gpio, pin.level));
+        render();
+      } catch (_) { render(); }
+    }
+    render();
+    refreshLevels();
+    setInterval(refreshLevels, 1000);
+  </script>
+</body>
+</html>
