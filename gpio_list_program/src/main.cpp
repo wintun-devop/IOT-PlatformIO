@@ -1,6 +1,5 @@
 #include <Arduino.h>
 #include <LittleFS.h>
-#include <M5Unified.h>
 #include <WebServer.h>
 #include <WiFi.h>
 
@@ -10,33 +9,14 @@ constexpr uint16_t WEB_SERVER_PORT = 80;
 WebServer server(WEB_SERVER_PORT);
 String networkIp;
 
-// These pins are safe and useful to report without reconfiguring the board's
-// display, sensors, buttons, or power-control pins.
+// GPIOs available on a standard ESP32-WROOM/ESP32-D0WD board.
 constexpr uint8_t STATUS_PINS[] = {0, 25, 26, 32, 33, 34, 35, 36, 37, 39};
-
-void updateDeviceDisplay()
-{
-    M5.Display.fillScreen(TFT_BLACK);
-    M5.Display.setCursor(8, 8);
-    M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
-    M5.Display.setTextSize(2);
-    M5.Display.println("GPIO List");
-    M5.Display.setTextSize(1);
-    M5.Display.println("M5StickC Plus2");
-
-    if (!networkIp.isEmpty())
-    {
-        M5.Display.setCursor(8, 52);
-        M5.Display.printf("IP: %s", networkIp.c_str());
-        M5.Display.setCursor(8, 68);
-        M5.Display.println("Open in browser");
-    }
-}
 
 void showIpAddress(const IPAddress &ipAddress)
 {
     networkIp = ipAddress.toString();
-    updateDeviceDisplay();
+    Serial.print("IP address: ");
+    Serial.println(networkIp);
 }
 
 void serveIndex()
@@ -116,13 +96,9 @@ void connectWiFi()
 
 void setup()
 {
-    auto config = M5.config();
-    M5.begin(config);
     Serial.begin(115200);
-    M5.Display.setRotation(1);
-    updateDeviceDisplay();
 
-    if (!LittleFS.begin(true))
+    if (!LittleFS.begin(true))xxx
     {
         Serial.println("LittleFS mount failed");
     }
@@ -134,6 +110,5 @@ void setup()
 
 void loop()
 {
-    M5.update();
     server.handleClient();
 }

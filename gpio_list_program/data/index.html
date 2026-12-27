@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M5StickC Plus2 GPIO List</title>
+  <title>ESP32 GPIO List</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; }
     body { margin: 0; background: #eef3f8; color: #17212b; }
@@ -22,51 +22,52 @@
 </head>
 <body>
   <main>
-    <h1>M5StickC Plus2 GPIO List</h1>
-    <p class="note">This table shows the ESP32-PICO-V3-02 GPIO functions on the M5StickC Plus2. Pins connected to onboard hardware should not be reused without checking the schematic.</p>
+    <h1>ESP32 GPIO List</h1>
+    <p class="note">This table shows the common GPIO functions of a classic ESP32-D0WD board. Check your specific board schematic before connecting external hardware.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>GPIO</th><th>Board function / connection</th><th>Notes</th><th>Live level</th></tr></thead>
         <tbody id="gpioRows"></tbody>
       </table>
     </div>
-    <footer>Live levels are reported for external, button, microphone, and strap pins. They are read without changing pin modes.</footer>
+    <footer>Live levels are reported for the GPIOs selected by the firmware. They are read without changing pin modes.</footer>
   </main>
   <script>
     const pinInfo = [
-      [0, 'Microphone clock', 'Boot strap; use carefully'],
+      [0, 'General GPIO', 'Boot strap; use carefully'],
       [1, 'UART TX', 'Serial output'],
-      [2, 'Passive buzzer', 'Onboard hardware'],
+      [2, 'General GPIO', 'Boot strap; use carefully'],
       [3, 'UART RX', 'Serial input'],
-      [4, 'HOLD / power control', 'Do not drive low during normal operation'],
-      [5, 'TFT chip select', 'Onboard display'],
+      [4, 'General GPIO', 'Available for external use'],
+      [5, 'General GPIO', 'Boot strap; use carefully'],
       [6, 'Flash', 'Reserved'], [7, 'Flash', 'Reserved'], [8, 'Flash', 'Reserved'],
       [9, 'Flash', 'Reserved'], [10, 'Flash', 'Reserved'], [11, 'Flash', 'Reserved'],
-      [12, 'TFT reset', 'Onboard display; boot strap'],
-      [13, 'TFT clock', 'Onboard display'],
-      [14, 'TFT data/command', 'Onboard display'],
-      [15, 'TFT MOSI', 'Onboard display'],
-      [16, 'Reserved', 'Not exposed'], [17, 'Reserved', 'Not exposed'],
-      [18, 'General GPIO', 'Not exposed on the standard connectors'],
-      [19, 'IR emitter and red LED', 'Shared onboard hardware'],
+      [12, 'General GPIO', 'Boot strap; use carefully'],
+      [13, 'General GPIO', 'Available for external use'],
+      [14, 'General GPIO', 'Available for external use'],
+      [15, 'General GPIO', 'Boot strap; use carefully'],
+      [16, 'General GPIO', 'May be reserved for PSRAM on some modules'],
+      [17, 'General GPIO', 'May be reserved for PSRAM on some modules'],
+      [18, 'SPI SCK', 'Available for external use'],
+      [19, 'General GPIO / SPI MISO', 'Available for external use'],
       [20, 'Not available', 'No GPIO20 on ESP32'],
-      [21, 'I2C SDA', 'IMU and RTC'],
-      [22, 'I2C SCL', 'IMU and RTC'],
-      [23, 'General GPIO', 'Not exposed on the standard connectors'],
+      [21, 'I2C SDA', 'Common default; available for external use'],
+      [22, 'I2C SCL', 'Common default; available for external use'],
+      [23, 'SPI MOSI', 'Available for external use'],
       [24, 'Not available', 'No GPIO24 on ESP32'],
-      [25, 'External GPIO', 'Top expansion / external pin'],
-      [26, 'External GPIO', 'Top expansion / external pin'],
-      [27, 'TFT backlight', 'Onboard display'],
+      [25, 'General GPIO', 'Available for external use'],
+      [26, 'General GPIO', 'Available for external use'],
+      [27, 'General GPIO', 'Available for external use'],
       [28, 'Not available', 'No GPIO28 on ESP32'], [29, 'Not available', 'No GPIO29 on ESP32'],
       [30, 'Not available', 'No GPIO30 on ESP32'], [31, 'Not available', 'No GPIO31 on ESP32'],
-      [32, 'Grove SDA', 'External HY2.0-4P port'],
-      [33, 'Grove SCL', 'External HY2.0-4P port'],
-      [34, 'Microphone data', 'Input only'],
-      [35, 'Button C / wake', 'Input only'],
-      [36, 'External GPIO', 'Input only; external pin'],
-      [37, 'Button A', 'Input only'],
-      [38, 'Battery voltage', 'ADC input; do not use as general GPIO'],
-      [39, 'Button B', 'Input only']
+      [32, 'General GPIO / ADC', 'Available for external use'],
+      [33, 'General GPIO / ADC', 'Available for external use'],
+      [34, 'General GPIO / ADC', 'Input only'],
+      [35, 'General GPIO / ADC', 'Input only'],
+      [36, 'General GPIO / ADC', 'Input only'],
+      [37, 'General GPIO / ADC', 'Input only; may not be exposed'],
+      [38, 'General GPIO / ADC', 'Input only; may not be exposed'],
+      [39, 'General GPIO / ADC', 'Input only']
     ];
 
     const livePins = new Map();
